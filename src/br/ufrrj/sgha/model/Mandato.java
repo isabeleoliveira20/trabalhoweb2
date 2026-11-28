@@ -2,6 +2,18 @@ package br.ufrrj.sgha.model;
 
 import java.time.LocalDate;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
 import br.ufrrj.sgha.model.enums.PerfilFuncional;
 import br.ufrrj.sgha.model.excecao.OperacaoInvalidaException;
 
@@ -14,15 +26,31 @@ import br.ufrrj.sgha.model.excecao.OperacaoInvalidaException;
  *
  * JPA (Etapa 2): @Entity; @ManyToOne para UsuarioServidor; @Enumerated(STRING) em perfil.
  */
+@Entity
+@Table(name = "mandatos")
 public class Mandato {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "servidor_id", nullable = false)
     private UsuarioServidor servidor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 40)
     private PerfilFuncional perfil;
+
+    @Column(name = "data_inicio", nullable = false)
     private LocalDate dataInicio;
+
     /** null = mandato em aberto (sem data de término). */
+    @Column(name = "data_fim")
     private LocalDate dataFim;
+
     /** Chave administrativa: false = mandato revogado/desativado, independente das datas. */
+    @Column(nullable = false)
     private boolean ativo = true;
 
     protected Mandato() {

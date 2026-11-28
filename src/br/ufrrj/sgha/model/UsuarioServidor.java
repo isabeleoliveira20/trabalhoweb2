@@ -6,6 +6,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
 import br.ufrrj.sgha.model.enums.PerfilFuncional;
 import br.ufrrj.sgha.model.excecao.OperacaoInvalidaException;
 
@@ -18,12 +29,25 @@ import br.ufrrj.sgha.model.excecao.OperacaoInvalidaException;
  * JPA (Etapa 2): @Entity; @OneToMany(mappedBy = "servidor", cascade = ALL) em mandatos; login com @Column(unique = true).
  * Senha em texto plano é aceita pelo escopo do trabalho.
  */
+@Entity
+@Table(name = "usuarios_servidores", uniqueConstraints = @UniqueConstraint(name = "uk_usuario_login", columnNames = "login"))
 public class UsuarioServidor {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "nome_completo", nullable = false, length = 160)
     private String nomeCompleto;
+
+    @Column(nullable = false, length = 80)
     private String login;
+
+    @Column(nullable = false, length = 255)
     private String senha;
+
+    @OneToMany(mappedBy = "servidor", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @OrderBy("dataInicio ASC")
     private List<Mandato> mandatos = new ArrayList<>();
 
     protected UsuarioServidor() {

@@ -2,6 +2,20 @@ package br.ufrrj.sgha.model;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.Immutable;
+
 import br.ufrrj.sgha.model.enums.PerfilFuncional;
 import br.ufrrj.sgha.model.enums.TipoParecer;
 
@@ -15,17 +29,44 @@ import br.ufrrj.sgha.model.enums.TipoParecer;
  *
  * JPA (Etapa 2): @Entity; @ManyToOne Solicitacao e Mandato; colunas de texto com @Column(length = 2000).
  */
+@Entity
+@Immutable
+@Table(name = "pareceres")
 public class Parecer {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "solicitacao_id", nullable = false, updatable = false)
     private Solicitacao solicitacao;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "mandato_avaliador_id", nullable = false, updatable = false)
     private Mandato mandatoAvaliador;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "perfil_no_momento", nullable = false, length = 40, updatable = false)
     private PerfilFuncional perfilNoMomento;
+
+    @Column(name = "nome_avaliador", nullable = false, length = 160, updatable = false)
     private String nomeAvaliador;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30, updatable = false)
     private TipoParecer tipo;
+
+    @Column(name = "horas_aprovadas", nullable = false, updatable = false)
     private int horasAprovadas;
+
+    @Column(name = "observacao_publica", length = 2000, updatable = false)
     private String observacaoPublica;
+
+    @Column(name = "observacao_administrativa", length = 2000, updatable = false)
     private String observacaoAdministrativa;
+
+    @Column(name = "data_hora", nullable = false, updatable = false)
     private LocalDateTime dataHora;
 
     protected Parecer() {

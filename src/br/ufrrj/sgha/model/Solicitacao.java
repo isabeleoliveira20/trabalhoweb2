@@ -8,6 +8,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
 import br.ufrrj.sgha.model.enums.ComissaoDestino;
 import br.ufrrj.sgha.model.enums.StatusSolicitacao;
 import br.ufrrj.sgha.model.enums.TipoAutor;
@@ -24,24 +40,57 @@ import static br.ufrrj.sgha.model.enums.StatusSolicitacao.*;
  * JPA (Etapa 2): @Entity; @ManyToOne Discente; @OneToMany(mappedBy="solicitacao", cascade=ALL)
  * em pareceres e historico; o campo "relogio" é transient (não é persistido).
  */
+@Entity
+@Table(name = "solicitacoes")
 public class Solicitacao {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "discente_id", nullable = false)
     private Discente discente;
+
+    @Column(name = "titulo_documento", nullable = false, length = 240)
     private String tituloDocumento;
+
     /** Somente o nome/caminho único gerado no upload; o arquivo fica fora do Tomcat (ex.: /uploads/sgha/). */
+    @Column(name = "caminho_arquivo_comprovante", length = 500)
     private String caminhoArquivoComprovante;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "comissao_destino", nullable = false, length = 40)
     private ComissaoDestino comissaoDestino;
+
+    @Column(name = "horas_pretendidas", nullable = false)
     private int horasPretendidas;
+
+    @Column(name = "observacao_discente", length = 2000)
     private String observacaoDiscente;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 40)
     private StatusSolicitacao status;
+
     /** Guardado ao cancelar, para o Coordenador poder restaurar o status anterior. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_anterior_ao_cancelamento", length = 40)
     private StatusSolicitacao statusAnteriorAoCancelamento;
+
+    @Column(name = "data_criacao", nullable = false)
     private LocalDateTime dataCriacao;
+
+    @OneToMany(mappedBy = "solicitacao", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dataHora ASC")
     private List<Parecer> pareceres = new ArrayList<>();
+
+    @OneToMany(mappedBy = "solicitacao", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dataHora ASC")
     private List<HistoricoStatus> historico = new ArrayList<>();
 
     /** Fonte de data/hora; transient = ignorado pelo JPA. Em produção é o relógio do sistema. */
+    @Transient
     private transient Clock relogio = Clock.systemDefaultZone();
 
     protected Solicitacao() {

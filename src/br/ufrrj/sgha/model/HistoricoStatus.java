@@ -3,6 +3,20 @@ package br.ufrrj.sgha.model;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import org.hibernate.annotations.Immutable;
+
 import br.ufrrj.sgha.model.enums.PerfilFuncional;
 import br.ufrrj.sgha.model.enums.StatusSolicitacao;
 import br.ufrrj.sgha.model.enums.TipoAutor;
@@ -17,21 +31,53 @@ import br.ufrrj.sgha.model.enums.TipoAutor;
  *
  * JPA (Etapa 2): @Entity; @ManyToOne Solicitacao, Discente (opcional) e Mandato (opcional).
  */
+@Entity
+@Immutable
+@Table(name = "historico_status")
 public class HistoricoStatus {
 
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "solicitacao_id", nullable = false, updatable = false)
     private Solicitacao solicitacao;
+
+    @Column(name = "data_hora", nullable = false, updatable = false)
     private LocalDateTime dataHora;
+
     /** null apenas na criação da solicitação. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_anterior", length = 40, updatable = false)
     private StatusSolicitacao statusAnterior;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "novo_status", nullable = false, length = 40, updatable = false)
     private StatusSolicitacao novoStatus;
+
+    @Column(length = 2000, updatable = false)
     private String descricao;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_autor", nullable = false, length = 20, updatable = false)
     private TipoAutor tipoAutor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "discente_autor_id", updatable = false)
     private Discente discenteAutor;     // preenchido se tipoAutor == DISCENTE
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mandato_autor_id", updatable = false)
     private Mandato mandatoAutor;       // preenchido se tipoAutor == SERVIDOR
+
+    @Column(name = "nome_autor", nullable = false, length = 160, updatable = false)
     private String nomeAutor;           // snapshot
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "perfil_autor_no_momento", length = 40, updatable = false)
     private PerfilFuncional perfilAutorNoMomento; // snapshot (null para discente/sistema)
 
     protected HistoricoStatus() {

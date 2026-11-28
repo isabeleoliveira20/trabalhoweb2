@@ -8,6 +8,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
 import br.ufrrj.sgha.model.enums.ComissaoDestino;
 import br.ufrrj.sgha.model.enums.StatusSolicitacao;
 import br.ufrrj.sgha.model.excecao.OperacaoInvalidaException;
@@ -19,12 +30,25 @@ import br.ufrrj.sgha.model.excecao.OperacaoInvalidaException;
  * JPA (Etapa 2): @Entity; matricula com @Column(unique = true);
  * @OneToMany(mappedBy = "discente") em solicitacoes.
  */
+@Entity
+@Table(name = "discentes", uniqueConstraints = @UniqueConstraint(name = "uk_discente_matricula", columnNames = "matricula"))
 public class Discente {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 30)
     private String matricula;
+
+    @Column(name = "nome_completo", nullable = false, length = 160)
     private String nomeCompleto;
+
+    @Column(name = "data_cadastro", nullable = false)
     private LocalDateTime dataCadastro;
+
+    @OneToMany(mappedBy = "discente", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dataCriacao DESC")
     private List<Solicitacao> solicitacoes = new ArrayList<>();
 
     protected Discente() {
