@@ -1,17 +1,48 @@
-# sgha-web2
+# SGHA Web 2
 
-## Persistência JPA / MySQL
+Aplicação web Java para submissão e análise de solicitações de homologação de horas.
+O projeto é compilado pelo Gradle como WAR e usa Jakarta Servlet 6, Hibernate/JPA e MySQL.
 
-O modelo JPA está configurado pela unidade `sghaPU` em `src/META-INF/persistence.xml`.
-Crie o banco e as tabelas executando `database/sgha.sql` no MySQL ou MariaDB; o arquivo
-também cadastra cinco contas locais de demonstração, uma por perfil. As senhas de exemplo
-estão em texto plano conforme o escopo acadêmico e devem ser substituídas fora de testes.
+## Estrutura e build
 
-Por padrão, a aplicação conecta em `jdbc:mysql://localhost:3306/sgha` como `root`, sem senha.
-No Tomcat, os valores podem ser substituídos pelas variáveis de ambiente `SGHA_DB_URL`,
-`SGHA_DB_USER` e `SGHA_DB_PASSWORD`. O Hibernate valida o esquema (`hbm2ddl.auto=validate`)
-e não cria nem altera tabelas automaticamente.
+- `src/br/ufrrj/sgha`: código Java (modelo, DAOs e Servlets).
+- `src/META-INF/persistence.xml`: unidade JPA e configuração do Hibernate.
+- `src/main/webapp`: recursos web da aplicação.
+- `database/sgha.sql`: cria o banco/tabelas e inclui contas de demonstração.
+- `build.gradle`: dependências e empacotamento WAR.
 
-Os DAOs ficam em `br.ufrrj.sgha.dao`; `JPAUtil` mantém a `EntityManagerFactory` compartilhada.
-As entidades de parecer e histórico são imutáveis no Hibernate, e a exclusão física de uma
-solicitação é validada pelo DAO para permitir somente o estado `CRIADA`.
+Use Java 17 ou superior e Gradle:
+
+```shell
+gradle clean test war
+```
+
+O artefato `build/libs/sgha-web2-1.0.0.war` pode ser implantado no Tomcat 10.1
+(ou contêiner compatível com Jakarta Servlet 6).
+
+## Banco de dados
+
+O MySQL precisa estar rodando e o banco `sgha` precisa existir. Para criar o banco,
+as tabelas e as contas de demonstração, execute `database/sgha.sql` uma vez.
+Ao iniciar a aplicação, `hibernate.hbm2ddl.auto=update` cria/atualiza as tabelas
+para as entidades mapeadas. A aplicação não cria o próprio banco MySQL.
+
+Por padrão, a conexão é `jdbc:mysql://localhost:3306/sgha`, usuário `root`, sem senha.
+No Tomcat, é possível configurar `SGHA_DB_URL`, `SGHA_DB_USER` e `SGHA_DB_PASSWORD`.
+Comprovantes são guardados fora do WAR em `~/sgha-uploads`; configure `SGHA_UPLOAD_DIR`
+para selecionar outro diretório gravável.
+
+O script SQL cadastra cinco contas locais de demonstração, uma por perfil, com a senha
+`sgha123`. As senhas estão em texto plano somente para o escopo acadêmico; não as use
+em produção.
+
+## Fluxos disponíveis
+
+- Identificação do discente por matrícula, com cadastro no primeiro acesso.
+- Login interno de servidor somente quando houver mandato ativo e vigente.
+- Envio multipart de comprovantes PDF/PNG/JPEG de até 10 MB, criando uma solicitação
+  `ENVIADA` com histórico persistido.
+- Listagem das solicitações do discente e da fila/perfil interno.
+- Transições do discente para cancelar, aceitar parecer ou abrir recurso; emissão de
+  parecer pela comissão/coordenador. As transições e o histórico são gravados numa
+  transação JPA.
