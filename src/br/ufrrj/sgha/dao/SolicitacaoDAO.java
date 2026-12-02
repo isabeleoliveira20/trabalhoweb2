@@ -98,7 +98,7 @@ public class SolicitacaoDAO extends DAOGenerico<Solicitacao> {
                     Solicitacao.class)
                     .setParameter("comissao", comissao)
                     .setParameter("status", List.of(StatusSolicitacao.ENVIADA, StatusSolicitacao.RECURSO))
-                    .getResultList());
+                    .getResultList();
             lista.forEach(s -> s.getHistorico().size());
             return lista;
         });

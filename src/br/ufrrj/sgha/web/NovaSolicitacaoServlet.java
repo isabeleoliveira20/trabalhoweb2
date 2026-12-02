@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 
 @WebServlet("/discente/solicitacoes/nova")
-@MultipartConfig(maxFileSize = 10 * 1024 * 1024, maxRequestSize = 11 * 1024 * 1024)
+@MultipartConfig(maxFileSize = 50 * 1024 * 1024, maxRequestSize = 50 * 1024 * 1024)
 public class NovaSolicitacaoServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -54,8 +54,8 @@ public class NovaSolicitacaoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
-        Long discenteId = WebSupport.sessionId(request, "discenteId");
-        if (discenteId == null) {
+        Long discenteId = (Long) request.getSession().getAttribute("discenteId");
+	if (discenteId == null) {
             response.sendRedirect(request.getContextPath() + "/discente");
             return;
         }
@@ -67,7 +67,7 @@ public class NovaSolicitacaoServlet extends HttpServlet {
         Part comprovante;
         try {
             comprovante = request.getPart("comprovante");
-        } catch (IllegalStateException e) {
+	} catch (IllegalStateException e) {
             WebSupport.error(request, response, HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
                     "O comprovante excede o limite de 10 MB.");
             return;
@@ -79,6 +79,13 @@ public class NovaSolicitacaoServlet extends HttpServlet {
                     "Anexe um comprovante em PDF, PNG ou JPEG.");
             return;
         }
+
+	long maxTamanhoBytes = 10L * 1024L * 1024L; // 10 MB
+	if (comprovante.getSize() > maxTamanhoBytes) {
+    	    request.setAttribute("erroMensagem", "O arquivo comprovante excede o limite máximo permitido de 10 MB.");
+    	    request.getRequestDispatcher("/WEB-INF/jsp/erro.jsp").forward(request, response);
+    	    return;
+	}
 
         String titulo = request.getParameter("titulo");
         String horasInformadas = request.getParameter("horas");
